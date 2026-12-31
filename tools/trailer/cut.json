@@ -1,10 +1,10 @@
 [
  {"id":"a_wake","clock":"5:42 AM","text":"Gising na, rider."},
  {"id":"b_start","clock":"6:18 AM","text":"Paandarin na."},
- {"id":"c_espana","clock":"8:00 AM","text":"Totoong kalsada ng Pilipinas."},
+ {"id":"c_espana","clock":"8:00 AM"},
  {"id":"d_offer","text":"Ikaw ang pipili ng booking."},
  {"id":"e_pickup","clock":"11:30 AM","text":"Pagkain,"},
- {"id":"f_handover","clock":"12:24 PM","text":"mainit pang naihatid."},
+ {"id":"f_handover","clock":"12:24 PM","text":"ihahatid nang mainit."},
  {"id":"g_board","clock":"3:30 PM","text":"Pasahero, ihahatid nang ligtas."},
  {"id":"k_crash","clock":"4:24 PM","text":"Sesemplang. Babangon."},
  {"id":"h_pov","clock":"5:12 PM","text":"Kahit trapik."},

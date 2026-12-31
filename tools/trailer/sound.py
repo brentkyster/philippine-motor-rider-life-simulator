@@ -1,9 +1,9 @@
-# the trailer's sound: the game's own recordings placed on the cuts, plus a light drum pulse at 120 bpm. python sound.py out.wav
+# the trailer's sound: the game's own recordings placed on the cuts, with the song (music.py) and the narrator (narrator.py) on top. python sound.py out.wav musicdir narratordir
 import json, subprocess, sys, os
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 SR = 48000; H = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(H, '../../game/audio/'); N = SR * 30; rng = np.random.default_rng(4)
-def dec(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', A + f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float)
+def dec(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(A, f), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float)
 S, L, M = dec('sfx.mp3'), dec('loops.mp3'), json.load(open(A + 'sfx.json')); fx = np.zeros((N, 2)); amb = np.zeros((N, 2)); eng = np.zeros((N, 2)); drum = np.zeros((N, 2)); send = np.zeros((N, 2))
 def flt(x, k, f): return sosfilt(butter(2, f, k, fs=SR, output='sos'), x, axis=0)
 def put(bus, x, t, v=1, pan=0):
@@ -31,21 +31,17 @@ sfx('whistle', 19.0, .6, 1, -.3); loop(eng, 'idle', 19, 20, .5, 1, .05, 1500); l
 sfx('eat', 20.15, .6, 1, 0, 1.3); sfx('knock', 20.05, .25, 1.7); ride(21.5, 23.5, 1.2, 1.5); loop(amb, 'night', 21.5, 23.5, .5); sfx('pass2', 22.3, .4, 1, .5, 1.2)
 loop(amb, 'night', 23.5, 27, .55); sfx('door', 23.4, .5, 1, 0, 1.0); sfx('bark', 24.4, .12, .9, .6); sfx('cash', 25.05, .9)
 loop(amb, 'city', 27, 30, .9, 1, .5); loop(eng, 'idle', 27, 30, 1.1, 1, .3, 1600); sfx('horn', 29.0, .5)
-# ---- drums, half a second a beat; silent for the crash and the bad day ----
-t = np.arange(int(.6 * SR)) / SR; kick = np.sin(2 * np.pi * (46 * t + 60 * .045 * (1 - np.exp(-t / .045)))) * np.exp(-t / .17) + flt(rng.standard_normal(len(t)), 'high', 1500) * np.exp(-t / .004) * .12
-rim = (np.sin(2 * np.pi * 410 * t) + .6 * np.sin(2 * np.pi * 655 * t)) * np.exp(-t / .022) * .5 + flt(rng.standard_normal(len(t)), 'bandpass', [1200, 5200]) * np.exp(-t / .045) * .35; shk = flt(rng.standard_normal(len(t)), 'high', 6500) * np.exp(-t / .028); tom = np.sin(2 * np.pi * (92 * t + 40 * .06 * (1 - np.exp(-t / .06)))) * np.exp(-t / .2)
-hit = np.sin(2 * np.pi * (38 * t + 50 * .06 * (1 - np.exp(-t / .06)))) * np.exp(-t / .3)
-for b in range(5, 60):
-    T = b * .5
-    if 14.4 <= T < 16 or 23.4 <= T < 25 or T >= 27: continue
-    on = b - 5; put(drum, kick, T, .5 if on % 4 in (0,) or (on % 4 == 2 and T > 7) else .0)
-    if on % 2 == 1: put(drum, rim, T, .3); put(send, rim, T, .3)
-    for q in (0, .25): put(drum, shk, T + q, .06 if q else .1, .25)
-    if T >= 16 and on % 4 == 1: put(drum, tom, T + .25, .35, -.2); put(drum, tom, T + .375, .3, .2)
-for T, v in ((14.62, .6), (27, .85)): put(drum, hit, T, v); put(send, hit + rim, T, v * .5)
-for k, q in enumerate(np.arange(26.5, 27, .125)): put(drum, tom, q, .25 + .1 * k)
+# ---- one deep hit for the fall and one for the logo; the song has its own drums ----
+t = np.arange(int(.6 * SR)) / SR; hit = np.sin(2 * np.pi * (38 * t + 50 * .06 * (1 - np.exp(-t / .06)))) * np.exp(-t / .3)
+for T, v in ((14.62, .6), (27, .25)): put(drum, hit, T, v); put(send, hit, T, v * .4)
+# ---- narrator: silence trimmed, same loudness for every line, a little body and presence ----
+J = json.load(open(os.path.join(H, 'narrator.json'))); vo = np.zeros((N, 2)); gate = np.zeros(N)
+for l in J['lines']:
+    x = dec(os.path.abspath(f"{sys.argv[3]}/{l['id']}_{l.get('take', 0)}.wav")); e = np.sqrt(np.convolve(x ** 2, np.ones(960) / 960, 'same')); on = np.where(e > e.max() * .035)[0]; x = x[max(0, on[0] - 1200):on[-1] + 3400].copy(); k = 960; x[:240] *= np.linspace(0, 1, 240); x[-k:] *= np.linspace(1, 0, k)
+    x = flt(x, 'high', 75); x = x + .18 * flt(x, 'bandpass', [2500, 6000]) + .12 * flt(x, 'bandpass', [110, 260]); e = np.sqrt(np.convolve(x ** 2, np.ones(960) / 960, 'same')); x = x / np.sqrt((x[e > e.max() * .2] ** 2).mean()) * .17; x = np.tanh(x * 1.6) / 1.6; d = len(x) / SR; i = int(l['at'] * SR); put(vo, x, l['at'], l.get('gain', 1)); put(send, x, l['at'], .16); gate[max(0, i - 4000):i + len(x)] = 1; print(l['id'], 'take', l.get('take', 0), round(l['at'], 2), '-', round(l['at'] + d, 2), 'LATE' if d > l['max'] + .12 else '')
+w = np.hanning(9600); duck = fftconvolve(gate, w / w.sum(), 'same').clip(0, 1)[:, None]; mus = np.load(sys.argv[2] + '/music.npy').astype(float)[:N]
 ir = rng.standard_normal((int(1.6 * SR), 2)) * np.exp(-np.arange(int(1.6 * SR)) / SR / .35)[:, None]; ir = flt(flt(ir, 'low', 5000), 'high', 250); ir /= np.sqrt((ir ** 2).sum(0)); wet = np.stack([fftconvolve(send[:, c] + fx[:, c] * .12, ir[:, c])[:N] for c in (0, 1)], 1)
-mix = fx * .95 + amb * .55 + eng * .5 + drum * .75 + wet * .5; mix = flt(mix, 'high', 28); mix[:int(.15 * SR)] *= np.linspace(0, 1, int(.15 * SR))[:, None]; k = int(.45 * SR); mix[-k:] *= np.linspace(1, 0, k)[:, None]; mix = np.tanh(mix * 1.25) * .89
+bed = (fx * .72 + amb * .4 + eng * .34) * (1 - .42 * duck) + mus * .78 * (1 - .45 * duck); mix = bed + drum * .6 + wet * .45; mix = flt(mix, 'high', 28); mix[:int(.15 * SR)] *= np.linspace(0, 1, int(.15 * SR))[:, None]; k = int(.45 * SR); mix[-k:] *= np.linspace(1, 0, k)[:, None]; mix = np.tanh((mix + vo) * 1.25) * .89
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'loudnorm=I=-15:TP=-1.2:LRA=9,aresample=48000', sys.argv[1]], input=mix.astype(np.float32).tobytes(), check=True)
 for i in range(0, 30, 2): s = mix[i * SR:(i + 2) * SR]; print(i, 'rms', round(20 * np.log10(np.sqrt((s ** 2).mean()) + 1e-9), 1), 'peak', round(np.abs(s).max(), 2))
-print({n: round(float(np.sqrt((b ** 2).mean())), 4) for n, b in dict(fx=fx * .95, amb=amb * .55, eng=eng * .5, drum=drum * .75, wet=wet * .5).items()})
+on = duck[:, 0] > .95; db = lambda x: round(20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9), 1); print('while speaking: voice', db(vo[on]), 'song', db((mus * .78 * .55)[on]), 'game', db(((fx * .72 + amb * .4 + eng * .34) * .58)[on]), '| between lines: song', db((mus * .78)[~on]), 'game', db((fx * .72 + amb * .4 + eng * .34)[~on]))

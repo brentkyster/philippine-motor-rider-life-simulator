@@ -1,0 +1,18 @@
+{"voice":"A Filipino man in his thirties, warm deep voice, movie trailer narrator, natural Manila Tagalog accent, confident and close to the microphone",
+"reads":[["01","02","03","04"],["05","06","07"],["08","09","10","11"],["12","13","14","15"]],
+"lines":[
+ {"id":"01","at":0.45,"max":1.95,"say":"Gising na, rider."},
+ {"id":"02","at":3.1,"max":1.4,"say":"Paandarin na."},
+ {"id":"03","at":4.8,"max":2.1,"say":"Naghihintay na ang kalsada."},
+ {"id":"04","at":7.2,"max":2.2,"say":"Ikaw ang pipili ng booking."},
+ {"id":"05","at":9.65,"max":2.75,"say":"Pagkain, ihahatid nang mainit."},
+ {"id":"06","at":12.55,"max":2.0,"say":"Pasahero, ihahatid nang ligtas."},
+ {"id":"07","take":1,"at":14.83,"max":1.6,"say":"Sesemplang. Babangon."},
+ {"id":"08","at":16.62,"max":1.05,"say":"Kahit trapik."},
+ {"id":"09","at":17.65,"max":1.75,"say":"Kahit bumubuhos ang ulan."},
+ {"id":"10","at":20.1,"max":1.2,"say":"Kumain muna."},
+ {"id":"11","at":21.6,"max":1.9,"say":"Mula Luzon hanggang Mindanao."},
+ {"id":"12","at":23.65,"max":1.35,"say":"May araw na talo."},
+ {"id":"13","at":25.15,"max":1.6,"say":"May araw na panalo."},
+ {"id":"14","at":27.18,"gain":1.25,"max":1.7,"say":"Broom. Buhay rider."},
+ {"id":"15","at":28.72,"max":1.2,"say":"Libre. Laro na!"}]}
