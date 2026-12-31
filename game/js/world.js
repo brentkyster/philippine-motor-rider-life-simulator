@@ -301,6 +301,8 @@ export class World {
     let hit = 0; this.bG.near(o.x, o.y, r + 1, b => { if (b.dead || o.x < b.bb[0] - r || o.x > b.bb[2] + r || o.y < b.bb[1] - r || o.y > b.bb[3] + r) return; const ins = inPoly(b.p, o.x, o.y); let bd = 1e9, bx, by; for (let i = 0, j = b.p.length - 1; i < b.p.length; j = i++) { const a = b.p[j], c = b.p[i], dx = c[0] - a[0], dy = c[1] - a[1], t = Math.max(0, Math.min(1, ((o.x - a[0]) * dx + (o.y - a[1]) * dy) / (dx * dx + dy * dy || 1))), px = a[0] + dx * t, py = a[1] + dy * t, d = Math.hypot(o.x - px, o.y - py); if (d < bd) { bd = d; bx = px; by = py; } } if (!ins && bd >= r) return; const nx = (ins ? bx - o.x : o.x - bx) / (bd || 1), ny = (ins ? by - o.y : o.y - by) / (bd || 1), k = ins ? bd + r : r - bd; o.x += nx * k; o.y += ny * k; hit = Math.max(hit, 1); o.nx = nx; o.ny = ny; });
     this.colG.near(o.x, o.y, 2, c => { const d = Math.hypot(o.x - c[0], o.y - c[1]), R = r + c[2]; if (d < R) { const nx = (o.x - c[0]) / (d || 1), ny = (o.y - c[1]) / (d || 1); o.x = c[0] + nx * R; o.y = c[1] + ny * R; o.nx = nx; o.ny = ny; hit = 1; } }); return hit;
   }
+  // places a rider can really get to: the map edge stops the bike at 1575 m
+  get reach() { if (this.rOf !== this.places) { this.rOf = this.places; this.rL = null; } return this.rL?.n === this.places.length ? this.rL.l : (this.rL = { n: this.places.length, l: this.places.filter(p => Math.max(Math.abs(p.rx ?? p.x), Math.abs(p.ry ?? p.y)) < 1560) }).l; }
   insideBuilding(x, y, z) { let r = false; this.bG.near(x, y, .1, b => { if (!b.dead && (b.hh || 6) > z && x > b.bb[0] && x < b.bb[2] && y > b.bb[1] && y < b.bb[3] && inPoly(b.p, x, y)) return r = true; }); return r; }
   // floods on low streets during heavy rain
   setFlood(on) {

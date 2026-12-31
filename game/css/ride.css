@@ -72,3 +72,7 @@ body:not(.slide) #hud #knob.hint{animation:none!important}body:not(.slide) #hud 
 #pz .sky{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;color:#fff;margin:0 0 10px;font-size:15px}#pz .sky>div{display:flex;align-items:center;gap:8px}#pz .sky b{font-size:20px}#pz .sky span{opacity:.85}#pz .sky ul{display:flex;gap:14px;list-style:none;margin:0;padding:0}#pz .sky li{display:flex;align-items:center;gap:4px;font-size:13px;opacity:.9;white-space:nowrap}#pz .sky .ic{width:18px;height:18px}
 @media(max-height:400px){#hud #mini{width:78px!important;height:78px!important}#hud #bcam{width:44px;height:44px;margin-right:calc(78px - 50px + 6px)}#hud #clock{line-height:1.15}}
 @media(max-height:460px){#hud #clock:has(.jb){flex-direction:row;gap:10px}#hud #clock:has(.jb) em{display:none}}
+
+/* acted scenes */
+#cine.act{cursor:pointer;touch-action:none}#cine.act .cp{font-size:clamp(20px,3.4vw,44px);bottom:calc(max(9vh,34px) + 3vh)}#cine.act:before,#cine.act:after{transition:opacity .3s}#cine.act small{position:absolute;z-index:3;right:max(18px,env(safe-area-inset-right));bottom:0;height:max(9vh,34px);display:flex;align-items:center;font:500 14px Kanit,sans-serif;color:#cfcac0}#cine.act .bk{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .2s linear;z-index:2}
+#cine.act.hold{z-index:0;pointer-events:none}#cine.act.hold:before,#cine.act.hold:after,#cine.act.hold small{opacity:0}body.acting #hud,body.acting #toasts,body.acting #tut{visibility:hidden}
