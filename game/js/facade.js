@@ -1,0 +1,13 @@
+// Building surfaces: photo-textured shopfronts, house fronts, towers, side walls and signs, rendered in tools/assets.
+import * as THREE from 'three';
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export function canvasTex(w, h, f, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
+// woven banig mat, the pattern that ties the whole game together
+export function banig(g, x, y, w, h, cols, n = 4) { const u = h / n, m = Math.ceil(w / u); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (let r = 0; r < n; r++) for (let c = 0; c < m; c++) { const d = Math.abs((c % (n * 2)) - n) + Math.abs(r - (n - 1) / 2) * 1.2 | 0; g.fillStyle = cols[d % cols.length]; g.fillRect(x + c * u, y + r * u, u + .5, u + .5); g.fillStyle = (r + c) & 1 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.14)'; (r + c) & 1 ? g.fillRect(x + c * u, y + r * u, u, u * .3) : g.fillRect(x + c * u, y + r * u, u * .3, u); } g.restore(); }
+// photo texture from game/tex; low-end phones get half size
+const TL = new THREE.ImageLoader(), all = []; export const texReady = () => Promise.all(all);
+export function tex(n, { srgb = true, q = 2, an = 8 } = {}) { const t = new THREE.Texture(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = q ? an : 2; if (srgb) t.colorSpace = THREE.SRGBColorSpace; const c = document.createElement('canvas'); c.width = c.height = 1; c.getContext('2d').fillStyle = srgb ? '#8a867e' : '#8080c0'; c.getContext('2d').fillRect(0, 0, 1, 1); t.image = c; t.needsUpdate = true;
+  all.push(new Promise(ok => TL.load(`tex/${n}.webp`, im => { const k = q > 1 ? 1 : q ? (im.width > 2100 ? .667 : 1) : .5; let o = im; if (k < 1) { o = document.createElement('canvas'); o.width = im.width * k; o.height = im.height * k; o.getContext('2d').drawImage(im, 0, 0, o.width, o.height); } t.dispose(); t.image = o; t.needsUpdate = true; ok(); }, undefined, () => ok()))); return t; }
+// [colour, night light, normal + paint mask]
+export const facades = q => [['shops', 'shops_e', 'shops_n'], ['homes', 'homes_e', 'homes_n'], ['office', 'office_e', 'office_n'], ['glass', 'glass_e', 'glass_n'], ['walls'], ['food', 'food_e', 'food_n']].map(([a, b, c]) => [tex(a, { q }), b ? tex(b, { q }) : null, c ? tex(c, { q, srgb: false }) : null]);
+export const blades = q => tex('blades', { q });

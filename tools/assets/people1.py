@@ -1,0 +1,2 @@
+import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0]); from common import *
+uid = sys.argv[1]; reset(); o = load(uid); place(o, 0, height=1.7); weld(o, 1e-4); decimate(o, 5000); smooth(o, 60); uvs(o); c = bake(o, 'col', 1024); a = bake(o, 'alpha', 1024); save('p_' + uid, srgb(c[..., :3]), a[..., 0]); write('p_' + uid, {'body': mesh_arrays(o)}, {'ds': 1}); print([m.name for m in o.data.materials])

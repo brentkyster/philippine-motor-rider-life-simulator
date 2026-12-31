@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Broom: Buhay Rider</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#17181a">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/real.css">
+<link rel="stylesheet" href="css/ride.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <div id="tl">
+    <div class="sp"><b id="kph">0</b>km/h</div>
+    <div id="nav" role="button" aria-label="Mapa" hidden><div id="nv"><span id="na"></span><div><b id="nd"></b><i id="ns"></i></div></div></div>
+    <div id="jobc" hidden></div>
+    <div id="bars"></div>
+  </div>
+  <div id="tr"><div class="chip"><b id="cash">₱0</b><span id="clock"></span></div><button id="bpause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></svg></button><button id="bcam" aria-label="Palitan ang camera"></button><canvas id="mini" width="300" height="300" role="button" aria-label="Mapa"></canvas></div>
+  <div id="acts"></div>
+  <div id="pad"><div id="knob"><b><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></b><i></i><b><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></b></div></div>
+  <button id="bph" class="cb" aria-label="Phone"></button><button id="bhorn" class="cb" aria-label="Busina"></button>
+  <button id="brake" class="pedal" aria-label="Preno"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.500"/><path d="M12 5v.01M12 19v.01M5 12h.01M19 12h.01M7 7h.01M17 17h.01M17 7h.01M7 17h.01"/></svg><span>PRENO</span></button><button id="gas" class="pedal" aria-label="Gas"><svg class="f" viewBox="0 0 24 24"><path d="M12 3l9 10h-5v8H8v-8H3z"/></svg><span>Gas</span></button>
+</div>
+<div id="pz" hidden></div>
+<div id="offer" hidden></div>
+<div id="tut" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="scene" hidden></div>
+<div id="phone" hidden></div>
+<div id="map" hidden></div>
+<div id="full"></div>
+<div id="boot"><svg class="w" viewBox="-80 -80 160 160" aria-hidden="true"><circle r="76" fill="#1d120e"/><circle r="67" fill="none" stroke="#4a332a" stroke-width="7" stroke-dasharray="9 8.800"/><circle r="56" fill="#ffc629"/><circle r="50" fill="#1d120e"/><g fill="#ffd84f"><path id="sk" d="M-6-14L-13-48H13L6-14z"/><use href="#sk" transform="rotate(72)"/><use href="#sk" transform="rotate(144)"/><use href="#sk" transform="rotate(216)"/><use href="#sk" transform="rotate(288)"/></g><circle r="15" fill="#e33a2e"/></svg><h1>Broom</h1><p id="bootp">Pinapainit ang makina…</p><div class="pb"><i id="bootb"></i></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

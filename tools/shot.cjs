@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1500,height:900}});p.on('console',m=>console.log(m.text()));p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8123/tools/view.html');await p.waitForFunction('window.ready');
+await p.evaluate(()=>show([[['klik','rider_floor:body:helmet'],['alon','rider_peg:body:helmet','passenger:body:hair'],['maxi','rider_fwd:body:hair','foodbox']],[['munti'],['bilis','topbox'],['ekuryente']]],2.3,[0,2.6,6.5],[0,.7,-.8]));await p.screenshot({path:process.argv[2]+'/m1.png'});
+await p.evaluate(()=>show([['jeepney','tricycle','taxi','uv'],['bus','truck','suv','moto','sedan']],4.6,[0,6,17],[0,1,-1]));await p.screenshot({path:process.argv[2]+'/m2.png'});
+await p.evaluate(()=>{window.ry=.4;show([['sarisari','carinderia','vulcan','cart','dog','person','cone'],['tree','acacia','palm','pine','pole','signalpost','hoop','shed','lamp']],5.2,[0,7,26],[0,2,-2])});await p.screenshot({path:process.argv[2]+'/m3.png'});await b.close()})()

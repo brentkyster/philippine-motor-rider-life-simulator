@@ -1,0 +1,28 @@
+// What makes Philippine streets feel like themselves underwheel: potholes, painted humps, and weeds taking over empty lots.
+import * as THREE from 'three';
+const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+export function prepGround(W, put) {
+  const rough = /quiapo|espana|caloocan|manila|cubao|marikina|antipolo|dasma|naga|tacloban|zamboanga|gensan/.test(W.area.id) ? 1 : /bgc|makati/.test(W.area.id) ? .25 : .65; W.holes = []; W.humps = []; const G = W.bmpG = new W.segG.constructor(12);
+  W.edges.forEach((e, i) => {
+    if (e.br || e.c > 4 || e.len < 18) return; const k = [.05, .16, .4, .6, .75][e.c] * rough;
+    for (let s = 8, n = 0; s < e.len - 8; s += 26, n++) { if (hash(i, n + 11) > k) continue; const [x, y, dx, dy] = W.at(e, s + hash(i, n) * 14 - 7), o = (hash(i, n + 5) - .5) * (e.w - 1.6), h = { x: x - dy * o, y: y + dx * o, r: .28 + hash(i, n + 9) * .34, a: Math.atan2(dx, dy), k: i * 7 + n, t: 0 }; W.holes.push(h); G.add(h.x, h.y, h); }
+    if (e.c > 2 && e.len > 58 && hash(i, 71) < .5) { const m = e.len > 170 ? 2 : 1; for (let j = 1; j <= m; j++) { const [x, y, dx, dy] = W.at(e, e.len * j / (m + 1)); if (W.signals.some(s => Math.hypot(s.x - x, s.y - y) < 24)) continue; const h = { x, y, dx, dy, w: e.w / 2, t: 1, e, s: e.len * j / (m + 1) }; W.humps.push(h); for (let o = -e.w / 2; o <= e.w / 2; o += 3) G.add(x - dy * o, y + dx * o, h); } }
+  });
+  // vacant lots: grass patches with bushes, banana clumps and the odd tree or parked jeep
+  W.weeds = []; const pine = W.area.id === 'baguio', posh = /bgc|makati/.test(W.area.id); let i = 0; for (let gx = -1560; gx < 1560; gx += 13) for (let gy = -1560; gy < 1560; gy += 13) { i++; const x = gx + hash(i, 1) * 9, y = gy + hash(i, 2) * 9, q = hash(i, 3); if (q > .8 || !W.free(x, y, 3.4) || W.inGreen(x, y) || W.inWater(x, y)) continue; const near = W.nearestRoad(x, y, 60, e => e.c < 5); if (!near) { if (q > .3) continue; } else if (near.d < near.e.w / 2 + 6) continue; let tag = false; W.colG.near(x, y, 3, () => tag = true); if (tag) continue;
+    W.weeds.push([x, y, 2.6 + hash(i, 4) * 3.2, i]); const t = hash(i, 5); if (t < .34) put('bush', x, y, t * 90, .55 + hash(i, 6) * .55, .3); else if (t < .5) put(pine ? 'pine' : posh ? 'tree' : hash(i, 7) < .35 ? 'palm' : 'tree', x, y, t * 60, .7 + hash(i, 8) * .45, .35); else if (t < .56 && !posh) put('drum', x, y, t * 70, 1, .35); }
+}
+// flat decals inside the layered ground: tri(bin(layer,x,y), points, colour)
+export function paintGround(W, bin, tri) {
+  const blob = (l, x, y, r, a, k, st, c, n = 11) => { const P = i => { const t = (i % n) / n * 6.2832, q = r * (.8 + Math.sin(t * 3 + k) * .14 + Math.sin(t * 5 + k * 2.3) * .1 + (hash(k, i % n + 30) - .5) * .16), u = Math.cos(t) * q * st, v = Math.sin(t) * q; return [x + u * Math.sin(a) + v * Math.cos(a), y + u * Math.cos(a) - v * Math.sin(a)]; }; const b = bin(l, x, y); for (let i = 0; i < n; i++) tri(b, [[x, y], P(i), P(i + 1)], c); };
+  for (const h of W.holes) { blob(5, h.x, h.y, h.r * 1.5, h.a, h.k, 1.35, [.66, .645, .62], 12); blob(5, h.x, h.y, h.r, h.a, h.k + 3, 1.25, [.36, .345, .32], 12); blob(5, h.x + .04, h.y, h.r * .6, h.a, h.k + 5, 1.15, [.23, .215, .195], 9); }
+  // weeds creep in as a ragged patch with loose tufts around it
+  const gr = W.area.id === 'baguio' ? [.3, .42, .15] : [.44, .46, .19]; for (const [x, y, r, k] of W.weeds) { const v = .75 + hash(k, 50) * .5, c = gr.map(q => q * v); blob(1, x, y, r * .8, k, k, 1.2, c, 16); for (let i = 0; i < 5; i++) { const a = hash(k, i + 60) * 6.283, d = r * (.75 + hash(k, i + 70) * .7); blob(1, x + Math.cos(a) * d, y + Math.sin(a) * d, r * (.12 + hash(k, i + 80) * .22), a, k + i, 1.4, c.map(q => q * (.85 + i * .07)), 6); } }
+}
+export function buildHumps(W) {
+  if (!W.humps.length) return; const cells = new Map(), pr = [[-.85, .004], [-.5, .055], [-.18, .085], [.18, .085], [.5, .055], [.85, .004]], Y = [.62, .4, .04], K = [.045, .045, .05]; W.humpM ||= new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  for (const h of W.humps) { const key = Math.floor(h.x / 400) + ',' + Math.floor(h.y / 400); let g = cells.get(key); if (!g) cells.set(key, g = { p: [], c: [] }); const P = (o, u, z) => [h.x + h.dx * u - h.dy * o, z, h.y + h.dy * u + h.dx * o], w = h.w - .12, n = Math.max(4, Math.round(w * 2 / .9)); for (let j = 0; j < n; j++) { const a = -w + j / n * w * 2, b = -w + (j + 1) / n * w * 2, c = j % 2 ? Y : K; for (let i = 0; i + 1 < pr.length; i++) { const [u, z] = pr[i], [v, y] = pr[i + 1]; for (const q of [P(a, u, z), P(b, u, z), P(b, v, y), P(a, u, z), P(b, v, y), P(a, v, y)]) { g.p.push(...q); g.c.push(...c); } } } }
+  for (const g of cells.values()) { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(g.c, 3)); G.computeVertexNormals(); const N = G.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i)); const m = new THREE.Mesh(G, W.humpM); m.receiveShadow = W.q > 0; m.matrixAutoUpdate = false; W.root.add(m); }
+}
+// height under a wheel and how sharply it changes: [height, pothole hit]
+export function bumpAt(W, x, y) { let z = 0, hole = null; W.bmpG?.near(x, y, 4, h => { const dx = x - h.x, dy = y - h.y; if (h.t) { const u = Math.abs(dx * h.dx + dy * h.dy), o = Math.abs(dx * -h.dy + dy * h.dx); if (o < h.w && u < .85) z = Math.max(z, .085 * Math.min(1, (.85 - u) / .6)); } else if (dx * dx + dy * dy < h.r * h.r * 1.5) hole = h; }); return [z, hole]; }
